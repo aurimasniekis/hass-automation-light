@@ -1,16 +1,16 @@
 {
   "domain": "automation_light",
-  "name": "1 Automation Light",
+  "name": "Automation Light",
   "codeowners": [
     "@aurimasniekis"
   ],
   "config_flow": true,
-  "dependencies": [],
-  "documentation": "https://www.home-assistant.io/integrations/automation_light",
-  "homekit": {},
+  "dependencies": [
+    "fake_light"
+  ],
+  "documentation": "https://github.com/aurimasniekis/hass-automation-light",
   "iot_class": "calculated",
+  "issue_tracker": "https://github.com/aurimasniekis/hass-automation-light/issues",
   "requirements": [],
-  "ssdp": [],
-  "zeroconf": [],
-  "version": "1.0.0"
+  "version": "2.0.0"
 }
