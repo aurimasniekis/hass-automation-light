@@ -5,3 +5,6 @@ __pycache__/
 .venv/
 .idea/
 .vscode/
+
+# Checked out from aurimasniekis/hass-fake-light for tests (see CI)
+custom_components/fake_light
