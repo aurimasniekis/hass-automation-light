@@ -25,6 +25,7 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry, asyn
 class ForceCheckSwitch(SwitchEntity, RestoreEntity, BaseEntity):
     _attr_icon = "mdi:checkbox-marked-outline"
     _attr_device_class = SwitchDeviceClass.SWITCH
+    _attr_should_poll = False
 
     def __init__(self, hass: HomeAssistant, entry: AutomationLightEntry):
         super().__init__(hass, entry)
@@ -48,10 +49,10 @@ class ForceCheckSwitch(SwitchEntity, RestoreEntity, BaseEntity):
 
         self.async_schedule_update_ha_state()
 
-    def turn_on(self, **kwargs: Any) -> None:
+    async def async_turn_on(self, **kwargs: Any) -> None:
         self._attr_is_on = True
-        self.async_schedule_update_ha_state()
+        self.async_write_ha_state()
 
-    def turn_off(self, **kwargs: Any) -> None:
+    async def async_turn_off(self, **kwargs: Any) -> None:
         self._attr_is_on = False
-        self.async_schedule_update_ha_state()
+        self.async_write_ha_state()

@@ -522,6 +522,9 @@ class AutomationLightEntity(FakeLight, BaseEntity):
         data = self._entry.config_entry.data.copy()
 
         if states is not None:
+            data["removed_states"] = [
+                s for s in data.get("states", []) if s not in states
+            ]
             data["states"] = states
 
         if synced_attributes is not None:

@@ -5,10 +5,11 @@ from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import device_registry as dr, entity_registry
+from homeassistant.helpers import config_validation as cv, device_registry as dr, entity_registry
+from homeassistant.helpers.typing import ConfigType
 from .const import DOMAIN, MANUFACTURER
 from .entry import AutomationLightEntry
-from .services import async_setup_services, async_unload_services
+from .services import async_setup_services
 
 PLATFORMS: list[Platform] = [
     Platform.SELECT,
@@ -18,6 +19,14 @@ PLATFORMS: list[Platform] = [
     Platform.BUTTON,
     Platform.SENSOR
 ]
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Set up the integration-level services."""
+    async_setup_services(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:
@@ -29,8 +38,6 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
     _async_get_or_create_device_in_registry(hass, config_entry)
 
     await hass.config_entries.async_forward_entry_setups(config_entry, PLATFORMS)
-
-    async_setup_services(hass)
 
     config_entry.async_on_unload(
         config_entry.add_update_listener(
@@ -45,8 +52,6 @@ async def async_unload_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> 
     """Unload a config entry."""
     if unload_ok := await hass.config_entries.async_unload_platforms(config_entry, PLATFORMS):
         hass.data[DOMAIN].pop(config_entry.entry_id)
-
-    async_unload_services(hass)
 
     return unload_ok
 

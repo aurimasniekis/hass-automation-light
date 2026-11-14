@@ -1,8 +1,7 @@
 {
   "config": {
     "error": {
-      "cannot_connect": "Failed to connect",
-      "invalid_auth": "Invalid authentication",
+      "invalid_input": "The selected light entity does not exist.",
       "unknown": "Unexpected error"
     },
     "step": {
@@ -10,7 +9,9 @@
         "data": {
           "name": "Name",
           "entity": "Light Entity"
-        }
+        },
+        "title": "Automation Light",
+        "description": "Pick the real light that Automation Light should control."
       },
       "states": {
         "data": {
@@ -21,7 +22,8 @@
           "request_duration_error_limit": "Request duration to trigger error (seconds)",
           "force_check_interval": "Force check interval (seconds)",
           "allowed_difference": "Allowed difference between attribute values (brightness, color_temp, rgb)"
-        }
+        },
+        "title": "States and checks"
       }
     }
   },
@@ -36,7 +38,8 @@
           "request_duration_error_limit": "Request duration to trigger error (seconds)",
           "force_check_interval": "Force check interval (seconds)",
           "allowed_difference": "Allowed difference between attribute values (brightness, color_temp, rgb)"
-        }
+        },
+        "title": "Automation Light options"
       }
     }
   },
@@ -44,10 +47,10 @@
     "select": {
       "automation_light_mode": {
         "state": {
-          "auto": "AUTO",
-          "manual": "MANUAL",
-          "on": "ON",
-          "off": "OFF"
+          "auto": "Auto",
+          "manual": "Manual",
+          "on": "On",
+          "off": "Off"
         }
       }
     }

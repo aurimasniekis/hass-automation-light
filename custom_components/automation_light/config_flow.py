@@ -110,12 +110,10 @@ async def validate_states_input(hass: HomeAssistant, data: dict[str, Any]) -> di
 
 
 class OptionsFlowHandler(OptionsFlow):
-    def __init__(self, config_entry: ConfigEntry) -> None:
-        """Initialize MQTT options flow."""
-        self.config_entry = config_entry
+    """Options flow; self.config_entry is provided by Home Assistant."""
 
     async def async_step_init(self, user_input: None = None) -> FlowResult:
-        """Manage the MQTT options."""
+        """Manage the Automation Light options."""
         return await self.async_step_config()
 
     async def async_step_config(self, user_input: dict[str, Any] | None = None) -> FlowResult:
@@ -190,6 +188,8 @@ class OptionsFlowHandler(OptionsFlow):
                         ]
                     )
                 ),
+                vol.Optional("force_check",
+                             default=self.config_entry.data.get("force_check", False)): selector.BooleanSelector(),
                 vol.Optional("force_check_interval",
                              default=self.config_entry.data.get("force_check_interval", 5)): selector.NumberSelector(
                     selector.NumberSelectorConfig(
@@ -237,7 +237,6 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         self._attr_name: str | None = None
         self._attr_entity_id: str | None = None
-        self._attr_force_check: bool | None = None
         self._attr_force_check_interval: int | None = None
         self._attr_allowed_difference: int | None = None
 
@@ -247,7 +246,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             config_entry: ConfigEntry,
     ) -> OptionsFlowHandler:
         """Get the options flow for this handler."""
-        return OptionsFlowHandler(config_entry)
+        return OptionsFlowHandler()
 
     async def async_step_user(
             self, user_input: dict[str, Any] | None = None
@@ -260,14 +259,12 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             except vol.Invalid as err:
                 _LOGGER.error(err)
                 errors["base"] = "invalid_input"
-                errors["message"] = str(err)
             except Exception:  # pylint: disable=broad-except
                 _LOGGER.exception("Unexpected exception")
                 errors["base"] = "unknown"
             else:
                 self._attr_name = user_input["name"]
                 self._attr_entity_id = user_input["entity"]
-                self._attr_force_check = user_input.get("force_check", True)
 
                 return await self.async_step_states()
 
@@ -285,7 +282,6 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             except vol.Invalid as err:
                 _LOGGER.error(err)
                 errors["base"] = "invalid_input"
-                errors["message"] = str(err)
             except Exception:  # pylint: disable=broad-except
                 _LOGGER.exception("Unexpected exception")
                 errors["base"] = "unknown"
@@ -306,7 +302,8 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     "force_check_interval": user_input.get("force_check_interval", 5),
                     "retry_error_limit": user_input.get("retry_error_limit", 5),
                     "request_duration_error_limit": user_input.get("request_duration_error_limit", 3000),
-                    "force_check": self._attr_force_check
+                    "allowed_difference": user_input.get("allowed_difference", 0),
+                    "force_check": user_input.get("force_check", False),
                 })
 
         return self.async_show_form(

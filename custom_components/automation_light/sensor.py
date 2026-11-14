@@ -134,10 +134,10 @@ class ErrorCount(RestoreSensor, BaseEntity):
         await self._entry.async_added_to_hass(self._entry_type)
 
         if last_state := await self.async_get_last_sensor_data():
-            self._attr_native_value = last_state.native_value
+            self._attr_native_value = last_state.native_value or 0
 
         self.async_schedule_update_ha_state()
 
     async def async_increase(self) -> None:
-        self._attr_native_value += 1
+        self._attr_native_value = (self._attr_native_value or 0) + 1
         self.async_schedule_update_ha_state()

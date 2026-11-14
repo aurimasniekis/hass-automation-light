@@ -60,6 +60,7 @@ class AutomationLightMode(SelectEntity, RestoreEntity, BaseEntity):
     _attr_icon = "mdi:lightbulb-auto-outline"
     _attr_options: list[ModeOption] = list(ModeOption)
     _attr_translation_key = "automation_light_mode"
+    _attr_should_poll = False
 
     def __init__(self, hass: HomeAssistant, entry: AutomationLightEntry):
         super().__init__(hass, entry)
@@ -74,11 +75,11 @@ class AutomationLightMode(SelectEntity, RestoreEntity, BaseEntity):
     async def async_added_to_hass(self) -> None:
         if last_state := await self.async_get_last_state():
             if last_state.state:
-                self._attr_current_option = ModeOption.parse(last_state.state)
+                self._attr_current_option = ModeOption.parse(last_state.state) or ModeOption.AUTO
 
         await self._entry.async_added_to_hass(EntryType.MODE)
 
-    def select_option(self, option: str) -> None:
+    async def async_select_option(self, option: str) -> None:
         value = ModeOption.parse(option)
 
         if value is None:
@@ -86,6 +87,7 @@ class AutomationLightMode(SelectEntity, RestoreEntity, BaseEntity):
             return
 
         self._attr_current_option = value
+        self.async_write_ha_state()
 
         self._hass.bus.async_fire(
             EVENT_MODE_CHANGED,
@@ -96,6 +98,5 @@ class AutomationLightMode(SelectEntity, RestoreEntity, BaseEntity):
             }
         )
 
-    async def change_mode(self, mode: ModeOption) -> None:
-        self.select_option(mode)
-        self.async_schedule_update_ha_state()
+    async def change_mode(self, mode: str) -> None:
+        await self.async_select_option(mode)

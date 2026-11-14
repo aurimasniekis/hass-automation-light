@@ -1,62 +1,109 @@
-turn_on:
-  description: Set Automation Light to on state
-  target:
-    entity:
-      domain: light
-      integration: automation_light
-
-turn_off:
-  description: Set Automation Light to off state
-  target:
-    entity:
-      domain: light
-      integration: automation_light
-
 apply_state:
-  description: Transition Automation Light to a specific state
+  name: Apply state
+  description: Apply one of the configured state presets to the real light.
   target:
     entity:
       domain: light
       integration: automation_light
   fields:
     name:
-      description: Name of the state
-      example: "on"
+      name: State name
+      description: Name of the state preset, as entered when configuring the light.
+      example: "night"
       required: true
       selector:
         text:
-          multiline: false
-
+    apply_transition:
+      name: Use transition
+      description: Use the state's transition-time number entity as the transition.
+      default: true
+      selector:
+        boolean:
 
 change_mode:
-  description: Change Automation Light mode
+  name: Change mode
+  description: Change the mode of an Automation Light.
   target:
     entity:
       domain: select
       integration: automation_light
   fields:
     mode:
+      name: Mode
+      description: The mode to change to.
       required: true
-      description: The mode to change to
-      example: "auto"
+      example: "AUTO"
       selector:
         select:
-          translation_key: "automation_light_mode"
           options:
             - "AUTO"
             - "MANUAL"
             - "ON"
             - "OFF"
 
+update_settings:
+  name: Update settings
+  description: Change the settings of an Automation Light without opening the options dialog. The entry is reloaded afterwards.
+  target:
+    entity:
+      domain: light
+      integration: automation_light
+  fields:
+    states:
+      name: States
+      description: Full list of state preset names. States missing from the list are removed.
+      example: ["day", "night"]
+      selector:
+        object:
+    synced_attributes:
+      name: Synced attributes
+      description: Light attributes copied from the real light into the state presets.
+      example: ["color_mode", "color_temp_kelvin"]
+      selector:
+        object:
+    force_check_interval:
+      name: Force check interval
+      description: Seconds between forced checks of the real light.
+      selector:
+        number:
+          min: 1
+          max: 86400
+          unit_of_measurement: seconds
+    retry_error_limit:
+      name: Retry error limit
+      description: Number of retries after which an error is counted.
+      selector:
+        number:
+          min: 1
+          max: 50
+    request_duration_error_limit:
+      name: Request duration error limit
+      description: Milliseconds after which a slow change is counted as an error.
+      selector:
+        number:
+          min: 1
+          max: 86400000
+          unit_of_measurement: ms
+    allowed_difference:
+      name: Allowed difference
+      description: Allowed difference between numeric attribute values before a correction is sent.
+      selector:
+        number:
+          min: 0
+          max: 255
+
 register_multiple:
-  description: Register multiple instances of the Automation Light
+  name: Register multiple
+  description: Create several Automation Light entries at once. Returns the result for each entry.
   fields:
     entries:
-      description: List of entries
+      name: Entries
+      description: List of entries, each with a name and the light entity to control. Optional keys (states, synced_attributes, force_check, force_check_interval, retry_error_limit, request_duration_error_limit, allowed_difference) are used for the second setup step.
+      required: true
       example:
-        - name: "Example Name 1"
-          timeout: 10
-          sources: [ "binary_sensor.foo", "binary_sensor.bar" ]
-        - name: "Example Name 2"
-          timeout: 5
-          sources: [ "binary_sensor.foobar" ]
+        - name: "Kitchen"
+          entity: "light.kitchen"
+        - name: "Hallway"
+          entity: "light.hallway"
+      selector:
+        object:

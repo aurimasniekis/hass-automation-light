@@ -43,6 +43,7 @@ class TimeNumber(RestoreNumber, BaseEntity):
     _attr_native_step = 0.1
     _attr_mode = NumberMode.BOX
     _attr_entity_category = EntityCategory.CONFIG
+    _attr_should_poll = False
 
     def __init__(
             self,
@@ -64,5 +65,6 @@ class TimeNumber(RestoreNumber, BaseEntity):
         if last_number_data := await self.async_get_last_number_data():
             self._attr_native_value = last_number_data.native_value
 
-    def set_native_value(self, value: float) -> None:
+    async def async_set_native_value(self, value: float) -> None:
         self._attr_native_value = value
+        self.async_write_ha_state()

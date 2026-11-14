@@ -10,8 +10,6 @@ MANUFACTURER = "Thruster Industries"
 _LOGGER = logging.getLogger(__package__)
 
 
-SERVICE_TURN_ON = "turn_on"
-SERVICE_TURN_OFF = "turn_off"
 SERVICE_MULTI_REGISTER = "register_multiple"
 SERVICE_APPLY_STATE = "apply_state"
 SERVICE_CHANGE_MODE = "change_mode"

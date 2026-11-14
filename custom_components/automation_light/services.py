@@ -2,40 +2,62 @@ import voluptuous as vol
 
 from homeassistant import config_entries
 from homeassistant.core import callback, HomeAssistant, ServiceCall, SupportsResponse, ServiceResponse
-from homeassistant.helpers import entity_platform
-from .config_flow import STEP_USER_DATA_SCHEMA
-from .const import _LOGGER, DOMAIN, SERVICE_MULTI_REGISTER, SERVICE_TURN_ON, SERVICE_TURN_OFF
+from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import config_validation as cv
+from .config_flow import STEP_STATES_LIGHTS_DATA_SCHEMA
+from .const import DOMAIN, SERVICE_MULTI_REGISTER
+
+USER_STEP_KEYS = ("name", "entity")
+
+REGISTER_ENTRY_SCHEMA = vol.Schema(
+    {
+        vol.Required("name"): cv.string,
+        vol.Required("entity"): cv.entity_id,
+    },
+    # Any other keys are passed to the "states" step (states, force_check, ...).
+    extra=vol.ALLOW_EXTRA,
+)
 
 
 @callback
 def async_setup_services(hass: HomeAssistant) -> None:
-    """Create and register services for the Advanced Motion Sensor integration."""
-    existing_services = hass.services.async_services().get(DOMAIN)
-    if existing_services and SERVICE_MULTI_REGISTER in existing_services:
-        # Integration-level services have already been added. Return.
+    """Create and register services for the Automation Light integration."""
+    if hass.services.has_service(DOMAIN, SERVICE_MULTI_REGISTER):
         return
 
+    async def _async_register_one(entry: dict) -> dict:
+        user_input = {k: entry[k] for k in USER_STEP_KEYS}
+        states_input = {k: v for k, v in entry.items() if k not in USER_STEP_KEYS}
+
+        try:
+            states_input = STEP_STATES_LIGHTS_DATA_SCHEMA(states_input)
+        except vol.Invalid as err:
+            return {"success": False, "error": str(err)}
+
+        flow = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}, data=user_input
+        )
+
+        # The config flow has two steps: "user" (name + light) and "states".
+        if flow["type"] == FlowResultType.FORM and flow["step_id"] == "states":
+            flow = await hass.config_entries.flow.async_configure(
+                flow["flow_id"], user_input=states_input
+            )
+
+        if flow["type"] == FlowResultType.CREATE_ENTRY:
+            return {"success": True, "entry_id": flow["result"].entry_id}
+
+        if flow["type"] == FlowResultType.FORM:
+            hass.config_entries.flow.async_abort(flow["flow_id"])
+
+        return {"success": False, "error": flow.get("errors") or flow.get("reason")}
+
     async def _async_register_multiple(call: ServiceCall) -> ServiceResponse:
-        results = {}
-
-        for entry in call.data["entries"]:
-            flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER},
-                                                             data=entry)
-
-            if "result" not in flow:
-                results[entry["name"]] = {
-                    "success": False,
-                    "error": flow["errors"]
-                }
-
-            else:
-                results[entry["name"]] = {
-                    "success": True,
-                    "entry_id": flow["result"].entry_id
-                }
-
         return {
-            "results": results,
+            "results": {
+                entry["name"]: await _async_register_one(entry)
+                for entry in call.data["entries"]
+            }
         }
 
     hass.services.async_register(
@@ -43,27 +65,5 @@ def async_setup_services(hass: HomeAssistant) -> None:
         service=SERVICE_MULTI_REGISTER,
         service_func=_async_register_multiple,
         supports_response=SupportsResponse.ONLY,
-        schema=vol.Schema({
-            vol.Required("entries"): vol.All(
-                list,
-                [STEP_USER_DATA_SCHEMA]
-            )
-        }),
+        schema=vol.Schema({vol.Required("entries"): [REGISTER_ENTRY_SCHEMA]}),
     )
-
-
-@callback
-def async_unload_services(hass: HomeAssistant) -> None:
-    if hass.data[DOMAIN]:
-        # There is still another config entry for this domain, don't remove services.
-        return
-
-    existing_services = hass.services.async_services().get(DOMAIN)
-    if not existing_services or SERVICE_TURN_ON not in existing_services:
-        return
-
-    _LOGGER.info("Unloading Automation Light Services")
-
-    hass.services.async_remove(domain=DOMAIN, service=SERVICE_TURN_ON)
-    hass.services.async_remove(domain=DOMAIN, service=SERVICE_TURN_OFF)
-    hass.services.async_remove(domain=DOMAIN, service=SERVICE_MULTI_REGISTER)
