@@ -1,0 +1,55 @@
+{
+  "config": {
+    "error": {
+      "cannot_connect": "Failed to connect",
+      "invalid_auth": "Invalid authentication",
+      "unknown": "Unexpected error"
+    },
+    "step": {
+      "user": {
+        "data": {
+          "name": "Name",
+          "entity": "Light Entity"
+        }
+      },
+      "states": {
+        "data": {
+          "states": "List of state templates",
+          "synced_attributes": "List of attributes to sync to state templates",
+          "force_check": "Force check",
+          "retry_error_limit": "Retry count to trigger error",
+          "request_duration_error_limit": "Request duration to trigger error (seconds)",
+          "force_check_interval": "Force check interval (seconds)",
+          "allowed_difference": "Allowed difference between attribute values (brightness, color_temp, rgb)"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "config": {
+        "data": {
+          "states": "List of state templates",
+          "synced_attributes": "List of attributes to sync to state templates",
+          "force_check": "Force check",
+          "retry_error_limit": "Retry count to trigger error",
+          "request_duration_error_limit": "Request duration to trigger error (seconds)",
+          "force_check_interval": "Force check interval (seconds)",
+          "allowed_difference": "Allowed difference between attribute values (brightness, color_temp, rgb)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "automation_light_mode": {
+        "state": {
+          "auto": "AUTO",
+          "manual": "MANUAL",
+          "on": "ON",
+          "off": "OFF"
+        }
+      }
+    }
+  }
+}

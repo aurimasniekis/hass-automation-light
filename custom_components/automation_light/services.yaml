@@ -1,0 +1,62 @@
+turn_on:
+  description: Set Automation Light to on state
+  target:
+    entity:
+      domain: light
+      integration: automation_light
+
+turn_off:
+  description: Set Automation Light to off state
+  target:
+    entity:
+      domain: light
+      integration: automation_light
+
+apply_state:
+  description: Transition Automation Light to a specific state
+  target:
+    entity:
+      domain: light
+      integration: automation_light
+  fields:
+    name:
+      description: Name of the state
+      example: "on"
+      required: true
+      selector:
+        text:
+          multiline: false
+
+
+change_mode:
+  description: Change Automation Light mode
+  target:
+    entity:
+      domain: select
+      integration: automation_light
+  fields:
+    mode:
+      required: true
+      description: The mode to change to
+      example: "auto"
+      selector:
+        select:
+          translation_key: "automation_light_mode"
+          options:
+            - "AUTO"
+            - "MANUAL"
+            - "ON"
+            - "OFF"
+
+register_multiple:
+  description: Register multiple instances of the Automation Light
+  fields:
+    entries:
+      description: List of entries
+      example:
+        - name: "Example Name 1"
+          timeout: 10
+          sources: [ "binary_sensor.foo", "binary_sensor.bar" ]
+        - name: "Example Name 2"
+          timeout: 5
+          sources: [ "binary_sensor.foobar" ]

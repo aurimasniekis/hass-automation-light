@@ -1,0 +1,16 @@
+{
+  "domain": "automation_light",
+  "name": "1 Automation Light",
+  "codeowners": [
+    "@aurimasniekis"
+  ],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://www.home-assistant.io/integrations/automation_light",
+  "homekit": {},
+  "iot_class": "calculated",
+  "requirements": [],
+  "ssdp": [],
+  "zeroconf": [],
+  "version": "1.0.0"
+}
